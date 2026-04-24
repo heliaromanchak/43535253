@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap');
+
+body{
+margin:0;
+font-family:'Montserrat', sans-serif;
+background:url("https://i.pinimg.com/736x/d8/59/f2/d859f22025406606a2322d6e0a966a00.jpg") center/cover no-repeat;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* PHONE */
+
+.phone{
+width:360px;
+height:700px;
+border-radius:40px;
+overflow:hidden;
+background:black;
+position:relative;
+box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* screens */
+
+.screen{
+position:absolute;
+width:100%;
+height:100%;
+display:none;
+}
+
+.active{
+display:flex;
+}
+
+/* -------- SCREEN 1 -------- */
+
+.s1{
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:white;
+background:black;
+position:relative;
+}
+
+.analyzing{
+font-size:22px;
+margin-bottom:20px;
+}
+
+.fingerprint{
+width:120px;
+height:120px;
+border-radius:50%;
+border:2px solid rgba(255,255,255,0.6);
+position:relative;
+cursor:pointer;
+}
+
+/* waves */
+
+.wave{
+position:absolute;
+width:100%;
+height:100%;
+border-radius:50%;
+border:2px solid #00ffcc;
+animation:wave 1.5s infinite;
+}
+
+.wave:nth-child(2){animation-delay:0.5s;}
+
+@keyframes wave{
+0%{transform:scale(0.7);opacity:0.6;}
+100%{transform:scale(1.6);opacity:0;}
+}
+
+/* 🔥 продукты из центра */
+
+.food{
+position:absolute;
+left:50%;
+top:50%;
+font-size:22px;
+transform:translate(-50%, -50%);
+animation:float 2s forwards;
+}
+
+@keyframes float{
+0%{
+transform:translate(-50%, -50%) scale(0.5);
+opacity:0;
+}
+100%{
+transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
+opacity:1;
+}
+}
+
+/* -------- SCREEN 2 -------- */
+
+.s2{
+flex-direction:column;
+justify-content:flex-start;
+align-items:center;
+background:black;
+padding-top:40px;
+}
+
+.top-img{
+width:85%;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+/* panel */
+
+.panel{
+background:#111;
+padding:20px;
+border-radius:20px;
+width:85%;
+}
+
+/* rows */
+
+.row{
+display:flex;
+align-items:center;
+margin:15px 0;
+gap:10px;
+color:white;
+}
+
+.icon{font-size:24px;width:30px;}
+
+.bar{
+flex:1;
+height:16px;
+background:#222;
+border-radius:10px;
+overflow:hidden;
+}
+
+.fill{
+height:100%;
+width:0%;
+transition:2s;
+}
+
+/* -------- FINAL -------- */
+
+.overlay{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+opacity:0;
+pointer-events:none;
+z-index:10;
+}
+
+.overlay img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* shake */
+
+.shake{
+animation:shake 0.3s infinite;
+}
+
+@keyframes shake{
+0%{transform:translate(0,0)}
+25%{transform:translate(-6px,0)}
+50%{transform:translate(6px,0)}
+75%{transform:translate(-6px,0)}
+100%{transform:translate(0,0)}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+<!-- SCREEN 1 -->
+
+<div class="screen s1 active" id="s1">
+<div class="analyzing">Analyzing...</div>
+<div class="fingerprint" onclick="startScan()" id="finger"></div>
+</div>
+
+<!-- SCREEN 2 -->
+
+<div class="screen s2" id="s2">
+
+<img class="top-img" src="https://i.pinimg.com/1200x/b9/00/2e/b9002eb8fcdc3c4405b771929c97096e.jpg">
+
+<div class="panel">
+
+<div class="row"><div class="icon">🍎</div><div class="bar"><div class="fill" id="f1"></div></div></div>
+<div class="row"><div class="icon">🍅</div><div class="bar"><div class="fill" id="f2"></div></div></div>
+<div class="row"><div class="icon">🥦</div><div class="bar"><div class="fill" id="f3"></div></div></div>
+<div class="row"><div class="icon">🥩</div><div class="bar"><div class="fill" id="f4"></div></div></div>
+<div class="row"><div class="icon">🥛</div><div class="bar"><div class="fill" id="f5"></div></div></div>
+
+</div>
+
+</div>
+
+<!-- FINAL -->
+
+<div class="overlay" id="overlay">
+<img src="https://i.pinimg.com/1200x/42/da/fb/42dafb85be0fed04195f91fb5d2fc906.jpg" id="finalImg">
+</div>
+
+</div>
+
+<script>
+
+function startScan(){
+
+let finger=document.getElementById("finger")
+
+/* waves */
+for(let i=0;i<2;i++){
+let w=document.createElement("div")
+w.className="wave"
+finger.appendChild(w)
+}
+
+/* продукты — симметрично */
+let foods=["🍎","🥦","🥩","🌽","🍅","🥬"]
+
+foods.forEach((f,i)=>{
+let el=document.createElement("div")
+el.className="food"
+el.innerText=f
+
+/* равномерный круг */
+let angle=(i/foods.length)*Math.PI*2
+let radius=100
+
+let x=Math.cos(angle)*radius
+let y=Math.sin(angle)*radius
+
+el.style.setProperty("--x",x+"px")
+el.style.setProperty("--y",y+"px")
+
+finger.appendChild(el)
+})
+
+setTimeout(()=>{
+switchScreen("s2")
+startBars()
+},2000)
+
+}
+
+function switchScreen(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"))
+document.getElementById(id).classList.add("active")
+}
+
+function startBars(){
+
+setTimeout(()=>fill("f1",85),100)
+setTimeout(()=>fill("f2",60),300)
+setTimeout(()=>fill("f3",95),500)
+setTimeout(()=>fill("f4",30),700)
+setTimeout(()=>fill("f5",70),900)
+
+setTimeout(()=>{
+showFinal()
+},2500)
+
+}
+
+function fill(id,val){
+
+let el=document.getElementById(id)
+el.style.width=val+"%"
+
+if(val<40) el.style.background="red"
+else if(val<70) el.style.background="orange"
+else el.style.background="green"
+
+}
+
+function showFinal(){
+
+let overlay=document.getElementById("overlay")
+let img=document.getElementById("finalImg")
+
+overlay.style.opacity="1"
+overlay.style.pointerEvents="auto"
+
+img.classList.add("shake")
+
+}
+
+</script>
+
+</body>
+</html>
